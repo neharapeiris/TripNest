@@ -1,0 +1,125 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedInAs(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validId(data, documentId) {
+      return data is map &&
+        data.keys().hasAll(['id']) &&
+        data.id is string &&
+        data.id == documentId;
+    }
+
+    function validText(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength;
+    }
+
+    function validOptionalText(data, field, maxLength) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string && data[field].size() <= maxLength);
+    }
+
+    function validDateText(value) {
+      return value is string && value.size() >= 10 && value.size() <= 40;
+    }
+
+    function validTrip(data, documentId) {
+      return validId(data, documentId) &&
+        data.keys().hasAll([
+          'title', 'destination', 'startDate', 'endDate', 'travellers', 'notes'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'destination', 'startDate', 'endDate', 'travellers', 'notes'
+        ]) &&
+        validText(data.title, 120) &&
+        validText(data.destination, 160) &&
+        validDateText(data.startDate) &&
+        validDateText(data.endDate) &&
+        data.startDate <= data.endDate &&
+        data.travellers is int &&
+        data.travellers >= 1 &&
+        data.travellers <= 50 &&
+        validOptionalText(data, 'notes', 2000);
+    }
+
+    function validExpense(data, documentId) {
+      return validId(data, documentId) &&
+        data.keys().hasAll(['title', 'amount', 'category', 'date']) &&
+        data.keys().hasOnly(['id', 'title', 'amount', 'category', 'date']) &&
+        validText(data.title, 120) &&
+        data.amount is number &&
+        data.amount > 0 &&
+        data.amount <= 1000000000 &&
+        data.category in [
+          'Food', 'Transport', 'Accommodation', 'Shopping', 'Activities', 'Other'
+        ] &&
+        validDateText(data.date);
+    }
+
+    function validPackingItem(data, documentId) {
+      return validId(data, documentId) &&
+        data.keys().hasAll(['name', 'category', 'done']) &&
+        data.keys().hasOnly(['id', 'name', 'category', 'done']) &&
+        validText(data.name, 120) &&
+        data.category in [
+          'Essentials', 'Clothing', 'Toiletries', 'Electronics', 'Documents'
+        ] &&
+        data.done is bool;
+    }
+
+    function validJournalEntry(data, documentId, userId) {
+      return validId(data, documentId) &&
+        data.keys().hasAll(['title', 'location', 'description', 'date']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'location', 'description', 'date', 'image'
+        ]) &&
+        validText(data.title, 120) &&
+        validText(data.location, 160) &&
+        validText(data.description, 5000) &&
+        validDateText(data.date) &&
+        (
+          !('image' in data) ||
+          data.image == null ||
+          (
+            data.image is string &&
+            data.image.matches('^users/' + userId + '/journal/[^/]{1,120}$')
+          )
+        );
+    }
+
+    function validBudget(data, documentId) {
+      return documentId == 'budget' &&
+        validId(data, documentId) &&
+        data.keys().hasAll(['amount']) &&
+        data.keys().hasOnly(['id', 'amount']) &&
+        data.amount is number &&
+        data.amount > 0 &&
+        data.amount <= 1000000000000;
+    }
+
+    match /users/{userId}/{collection}/{documentId} {
+      allow read: if signedInAs(userId) &&
+        collection in ['trips', 'expenses', 'packing', 'journal', 'settings'];
+
+      allow create, update: if signedInAs(userId) &&
+        (
+          (collection == 'trips' && validTrip(request.resource.data, documentId)) ||
+          (collection == 'expenses' && validExpense(request.resource.data, documentId)) ||
+          (collection == 'packing' && validPackingItem(request.resource.data, documentId)) ||
+          (collection == 'journal' && validJournalEntry(request.resource.data, documentId, userId)) ||
+          (collection == 'settings' && validBudget(request.resource.data, documentId))
+        );
+
+      allow delete: if signedInAs(userId) &&
+        collection in ['trips', 'expenses', 'packing', 'journal'];
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

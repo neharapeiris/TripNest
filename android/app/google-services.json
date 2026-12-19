@@ -1,0 +1,28 @@
+{
+  "project_info": {
+    "project_number": "919502068029",
+    "project_id": "tripnest-esoft-2026"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:919502068029:android:87771915de6da17990cd54",
+        "android_client_info": {
+          "package_name": "com.tripnest.tripnest"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDn78ijwFJZJQvOJHSdYALEbr9_4xIZcaM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
