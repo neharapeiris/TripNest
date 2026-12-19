@@ -54,8 +54,12 @@ class _PackingScreenState extends State<PackingScreen> {
   }
 
   Future<void> _loadItems() async {
-    final hasSavedItems = await StorageService.hasCollection(StorageService.packing);
-    final savedItems = await StorageService.loadCollection(StorageService.packing);
+    final hasSavedItems = await StorageService.hasCollection(
+      StorageService.packing,
+    );
+    final savedItems = await StorageService.loadCollection(
+      StorageService.packing,
+    );
     if (!mounted) return;
     setState(() {
       if (hasSavedItems) {
@@ -199,7 +203,7 @@ class _PackingScreenState extends State<PackingScreen> {
     final filtered = filteredItems;
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddItemDialog,
         backgroundColor: AppColors.primary,
@@ -210,237 +214,249 @@ class _PackingScreenState extends State<PackingScreen> {
       body: _loadingItems
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'GET READY TO GO',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text(
-                      'Packing Checklist',
-                      style: AppTextStyles.heading,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Never forget an essential. Prepare everything before your next adventure.',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-
-                    // Progress card
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkBackground,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                    sliver: SliverToBoxAdapter(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Your packing progress',
+                            'GET READY TO GO',
                             style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 13,
+                              color: AppColors.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
                             ),
                           ),
                           const SizedBox(height: 10),
+                          const Text(
+                            'Packing Checklist',
+                            style: AppTextStyles.heading,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Never forget an essential. Prepare everything before your next adventure.',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+
+                          // Progress card
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.darkSurface
+                                  : AppColors.darkBackground,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Your packing progress',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      '$completedCount / ${items.length} items packed',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${(progress * 100).toStringAsFixed(0)}%',
+                                      style: const TextStyle(
+                                        color: AppColors.secondary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 17,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 14),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: LinearProgressIndicator(
+                                    value: progress,
+                                    minHeight: 9,
+                                    backgroundColor: Colors.white24,
+                                    valueColor:
+                                        const AlwaysStoppedAnimation<Color>(
+                                          AppColors.primary,
+                                        ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  completedCount == items.length &&
+                                          items.isNotEmpty
+                                      ? 'Everything is packed. Have a great trip!'
+                                      : '${items.length - completedCount} items left to pack',
+                                  style: const TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 26),
+                          const Text(
+                            'Packing categories',
+                            style: AppTextStyles.title,
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Category filters
+                          SizedBox(
+                            height: 42,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: categories.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 8),
+                              itemBuilder: (context, index) {
+                                final category = categories[index];
+                                final selected = selectedCategory == category;
+
+                                return ChoiceChip(
+                                  label: Text(category),
+                                  selected: selected,
+                                  onSelected: (_) {
+                                    setState(() {
+                                      selectedCategory = category;
+                                    });
+                                  },
+                                  selectedColor: AppColors.primary,
+                                  backgroundColor: Colors.white,
+                                  side: BorderSide.none,
+                                  showCheckmark: false,
+                                  labelStyle: TextStyle(
+                                    color: selected
+                                        ? Colors.white
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12,
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 22),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '$completedCount / ${items.length} items packed',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              const Text(
+                                'Your packing list',
+                                style: AppTextStyles.title,
                               ),
                               Text(
-                                '${(progress * 100).toStringAsFixed(0)}%',
+                                '${filtered.length} items',
                                 style: const TextStyle(
-                                  color: AppColors.secondary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 17,
+                                  color: AppColors.muted,
+                                  fontSize: 12,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: LinearProgressIndicator(
-                              value: progress,
-                              minHeight: 9,
-                              backgroundColor: Colors.white24,
-                              valueColor: const AlwaysStoppedAnimation<Color>(
-                                AppColors.primary,
+                          const SizedBox(height: 12),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Checklist items
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        final item = filtered[index];
+                        final isDone = item['done'] as bool;
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: CheckboxListTile(
+                            value: isDone,
+                            onChanged: (value) {
+                              setState(() {
+                                item['done'] = value ?? false;
+                              });
+                              _saveItems();
+                            },
+                            activeColor: AppColors.primary,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            secondary: IconButton(
+                              tooltip: 'Delete item',
+                              onPressed: () => _deleteItem(item),
+                              icon: const Icon(
+                                Icons.delete_outline,
+                                color: AppColors.muted,
+                                size: 20,
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            completedCount == items.length && items.isNotEmpty
-                                ? 'Everything is packed. Have a great trip!'
-                                : '${items.length - completedCount} items left to pack',
-                            style: const TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
+                            title: Text(
+                              item['name'],
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
+                                decoration: isDone
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                                color: isDone
+                                    ? AppColors.muted
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            subtitle: Row(
+                              children: [
+                                Icon(
+                                  _categoryIcon(item['category']),
+                                  size: 13,
+                                  color: AppColors.muted,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  item['category'],
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      }, childCount: filtered.length),
                     ),
-                    const SizedBox(height: 26),
-                    const Text(
-                      'Packing categories',
-                      style: AppTextStyles.title,
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Category filters
-                    SizedBox(
-                      height: 42,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final category = categories[index];
-                          final selected = selectedCategory == category;
-
-                          return ChoiceChip(
-                            label: Text(category),
-                            selected: selected,
-                            onSelected: (_) {
-                              setState(() {
-                                selectedCategory = category;
-                              });
-                            },
-                            selectedColor: AppColors.primary,
-                            backgroundColor: Colors.white,
-                            side: BorderSide.none,
-                            showCheckmark: false,
-                            labelStyle: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : AppColors.lightText,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Your packing list',
-                          style: AppTextStyles.title,
-                        ),
-                        Text(
-                          '${filtered.length} items',
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-
-            // Checklist items
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-              sliver: SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final item = filtered[index];
-                  final isDone = item['done'] as bool;
-
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: CheckboxListTile(
-                      value: isDone,
-                      onChanged: (value) {
-                        setState(() {
-                          item['done'] = value ?? false;
-                        });
-                        _saveItems();
-                      },
-                      activeColor: AppColors.primary,
-                      controlAffinity: ListTileControlAffinity.leading,
-                      secondary: IconButton(
-                        tooltip: 'Delete item',
-                        onPressed: () => _deleteItem(item),
-                        icon: const Icon(
-                          Icons.delete_outline,
-                          color: AppColors.muted,
-                          size: 20,
-                        ),
-                      ),
-                      title: Text(
-                        item['name'],
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14,
-                          decoration: isDone
-                              ? TextDecoration.lineThrough
-                              : null,
-                          color: isDone ? AppColors.muted : AppColors.lightText,
-                        ),
-                      ),
-                      subtitle: Row(
-                        children: [
-                          Icon(
-                            _categoryIcon(item['category']),
-                            size: 13,
-                            color: AppColors.muted,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            item['category'],
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }, childCount: filtered.length),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

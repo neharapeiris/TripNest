@@ -1,17 +1,19 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/theme/theme_mode_provider.dart';
 
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late String name =
       FirebaseAuth.instance.currentUser?.displayName ?? 'Traveller';
   late String email = FirebaseAuth.instance.currentUser?.email ?? '';
@@ -21,7 +23,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool notificationsEnabled = true;
   bool remindersEnabled = true;
-  bool darkModeEnabled = false;
 
   Future<void> _editProfile() async {
     final nameController = TextEditingController(text: name);
@@ -192,7 +193,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign out?'),
-        content: const Text('Your saved trip data will remain in your account.'),
+        content: const Text(
+          'Your saved trip data will remain in your account.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -210,8 +213,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
+
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -239,7 +244,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: AppColors.darkBackground,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.darkSurface
+                            : AppColors.darkBackground,
                         borderRadius: BorderRadius.circular(22),
                       ),
                       child: Column(
@@ -342,19 +349,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     _switchTile(
                       icon: Icons.dark_mode_outlined,
-                      title: 'Dark mode preference',
-                      subtitle: 'Save your preferred appearance',
-                      value: darkModeEnabled,
+                      title: 'Dark mode',
+                      subtitle: 'Use a darker appearance',
+                      value: themeMode == ThemeMode.dark,
                       onChanged: (value) {
-                        setState(() => darkModeEnabled = value);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Dark mode preference saved locally. '
-                              'Theme switching is not connected yet.',
-                            ),
-                          ),
-                        );
+                        ref
+                            .read(themeModeProvider.notifier)
+                            .setThemeMode(
+                              value ? ThemeMode.dark : ThemeMode.light,
+                            );
                       },
                     ),
 

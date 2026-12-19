@@ -2,21 +2,23 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/app.dart';
 import '../../core/services/firebase_sync_service.dart';
 import '../../core/services/storage_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/theme_mode_provider.dart';
 import 'auth_screen.dart';
 
-class AuthGate extends StatefulWidget {
+class AuthGate extends ConsumerStatefulWidget {
   const AuthGate({super.key});
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
+  ConsumerState<AuthGate> createState() => _AuthGateState();
 }
 
-class _AuthGateState extends State<AuthGate> {
+class _AuthGateState extends ConsumerState<AuthGate> {
   StreamSubscription<User?>? _subscription;
   Timer? _syncTimer;
   User? _user;
@@ -61,7 +63,8 @@ class _AuthGateState extends State<AuthGate> {
       _error = null;
     });
     await StorageService.setUserId(user.uid);
-    StorageService.syncPending = () => FirebaseSyncService.syncPending(user.uid);
+    StorageService.syncPending = () =>
+        FirebaseSyncService.syncPending(user.uid);
     await FirebaseSyncService.syncAndPull(user.uid);
     if (!mounted || event != _authEvent) return;
 
@@ -82,12 +85,14 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
+    final themeMode = ref.watch(themeModeProvider);
+
     if (_loading) {
       return MaterialApp(
         theme: AppTheme.lightTheme,
-        home: const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        ),
+        darkTheme: AppTheme.darkTheme,
+        themeMode: themeMode,
+        home: const Scaffold(body: Center(child: CircularProgressIndicator())),
       );
     }
     if (_error != null) {
@@ -96,6 +101,8 @@ class _AuthGateState extends State<AuthGate> {
         home: Scaffold(body: Center(child: Text('Firebase error: $_error'))),
       );
     }
-    return _user == null ? const AuthScreen() : const TripNestApp();
+    return _user == null
+        ? AuthScreen(themeMode: themeMode)
+        : const TripNestApp();
   }
 }

@@ -27,7 +27,9 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   Future<void> _loadMemories() async {
-    final savedMemories = await StorageService.loadCollection(StorageService.journal);
+    final savedMemories = await StorageService.loadCollection(
+      StorageService.journal,
+    );
     if (!mounted) return;
     setState(() {
       memories
@@ -78,7 +80,7 @@ class _JournalScreenState extends State<JournalScreen> {
                           height: 145,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: AppColors.lightBackground,
+                            color: Theme.of(context).colorScheme.surface,
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: selectedImage == null
@@ -285,12 +287,15 @@ class _JournalScreenState extends State<JournalScreen> {
 
   Future<String> _copyImageToAppStorage(XFile image) async {
     final documentsDirectory = await getApplicationDocumentsDirectory();
-    final photoDirectory = Directory('${documentsDirectory.path}/journal_photos');
+    final photoDirectory = Directory(
+      '${documentsDirectory.path}/journal_photos',
+    );
     await photoDirectory.create(recursive: true);
     final extension = image.path.contains('.')
         ? image.path.substring(image.path.lastIndexOf('.'))
         : '.jpg';
-    final destination = '${photoDirectory.path}/${DateTime.now().microsecondsSinceEpoch}$extension';
+    final destination =
+        '${photoDirectory.path}/${DateTime.now().microsecondsSinceEpoch}$extension';
     return (await File(image.path).copy(destination)).path;
   }
 
@@ -331,7 +336,7 @@ class _JournalScreenState extends State<JournalScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddMemoryDialog,
         backgroundColor: AppColors.primary,
@@ -342,251 +347,269 @@ class _JournalScreenState extends State<JournalScreen> {
       body: _loadingMemories
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'COLLECT YOUR MOMENTS',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text('Travel Journal', style: AppTextStyles.heading),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Every journey tells a story. Keep your favourite travel moments alive.',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkBackground,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          const Text(
+                            'COLLECT YOUR MOMENTS',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Text(
+                            'Travel Journal',
+                            style: AppTextStyles.heading,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Every journey tells a story. Keep your favourite travel moments alive.',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.darkSurface
+                                  : AppColors.darkBackground,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
                               children: [
-                                Text(
-                                  'Your journey, your story',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Your journey, your story',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        'Memories worth\nremembering.',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Memories worth\nremembering.',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                Icon(
+                                  Icons.auto_stories_outlined,
+                                  color: AppColors.secondary,
+                                  size: 52,
                                 ),
                               ],
                             ),
                           ),
-                          Icon(
-                            Icons.auto_stories_outlined,
-                            color: AppColors.secondary,
-                            size: 52,
+                          const SizedBox(height: 25),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Your memories',
+                                style: AppTextStyles.title,
+                              ),
+                              Text(
+                                '${memories.length} entries',
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
+                          const SizedBox(height: 15),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 25),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Your memories', style: AppTextStyles.title),
-                        Text(
-                          '${memories.length} entries',
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 15),
-                  ],
-                ),
-              ),
-            ),
-            if (memories.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(25, 25, 25, 100),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 110,
-                        height: 110,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.10),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.menu_book_outlined,
-                          color: AppColors.primary,
-                          size: 52,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Your journal is waiting',
-                        style: AppTextStyles.title,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Start capturing your adventures, photos and unforgettable experiences.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.muted, height: 1.5),
-                      ),
-                      const SizedBox(height: 18),
-                      OutlinedButton.icon(
-                        onPressed: _showAddMemoryDialog,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Create your first memory'),
-                      ),
-                    ],
                   ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final memory = memories[index];
-
-                    return Card(
-                      color: Colors.white,
-                      margin: const EdgeInsets.only(bottom: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => _showMemoryDetails(memory),
+                  if (memories.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(25, 25, 25, 100),
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (memory['image'] != null)
-                              ClipRRect(
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(18),
+                            Container(
+                              width: 110,
+                              height: 110,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.10,
                                 ),
-                                child: _buildMemoryImage(
-                                  memory['image'],
-                                  height: 190,
-                                ),
-                              )
-                            else
-                              Container(
-                                height: 115,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFFE5F3EF),
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(18),
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.landscape_outlined,
-                                    size: 45,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
+                                shape: BoxShape.circle,
                               ),
-                            Padding(
-                              padding: const EdgeInsets.all(15),
+                              child: const Icon(
+                                Icons.menu_book_outlined,
+                                color: AppColors.primary,
+                                size: 52,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Your journal is waiting',
+                              style: AppTextStyles.title,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Start capturing your adventures, photos and unforgettable experiences.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 18),
+                            OutlinedButton.icon(
+                              onPressed: _showAddMemoryDialog,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Create your first memory'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final memory = memories[index];
+
+                          return Card(
+                            color: Colors.white,
+                            margin: const EdgeInsets.only(bottom: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => _showMemoryDetails(memory),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          memory['title'],
-                                          style: AppTextStyles.subtitle,
+                                  if (memory['image'] != null)
+                                    ClipRRect(
+                                      borderRadius: const BorderRadius.vertical(
+                                        top: Radius.circular(18),
+                                      ),
+                                      child: _buildMemoryImage(
+                                        memory['image'],
+                                        height: 190,
+                                      ),
+                                    )
+                                  else
+                                    Container(
+                                      height: 115,
+                                      decoration: const BoxDecoration(
+                                        color: Color(0xFFE5F3EF),
+                                        borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(18),
                                         ),
                                       ),
-                                      IconButton(
-                                        onPressed: () => _deleteMemory(index),
-                                        icon: const Icon(
-                                          Icons.delete_outline,
-                                          color: AppColors.error,
+                                      child: const Center(
+                                        child: Icon(
+                                          Icons.landscape_outlined,
+                                          size: 45,
+                                          color: AppColors.primary,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.location_on_outlined,
-                                        size: 15,
-                                        color: AppColors.primary,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        memory['location'],
-                                        style: const TextStyle(
-                                          color: AppColors.muted,
-                                          fontSize: 12,
+                                    ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(15),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                memory['title'],
+                                                style: AppTextStyles.subtitle,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: () =>
+                                                  _deleteMemory(index),
+                                              icon: const Icon(
+                                                Icons.delete_outline,
+                                                color: AppColors.error,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                      const Spacer(),
-                                      Text(
-                                        _formatDate(memory['date']),
-                                        style: const TextStyle(
-                                          color: AppColors.muted,
-                                          fontSize: 11,
+                                        Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.location_on_outlined,
+                                              size: 15,
+                                              color: AppColors.primary,
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Text(
+                                              memory['location'],
+                                              style: const TextStyle(
+                                                color: AppColors.muted,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                            const Spacer(),
+                                            Text(
+                                              _formatDate(memory['date']),
+                                              style: const TextStyle(
+                                                color: AppColors.muted,
+                                                fontSize: 11,
+                                              ),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    memory['description'],
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppColors.muted,
-                                      height: 1.5,
-                                      fontSize: 13,
+                                        const SizedBox(height: 10),
+                                        Text(
+                                          memory['description'],
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            color: AppColors.muted,
+                                            height: 1.5,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
+                          );
+                        }, childCount: memories.length),
                       ),
-                    );
-                  }, childCount: memories.length),
-                ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

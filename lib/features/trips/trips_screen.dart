@@ -22,7 +22,9 @@ class _TripsScreenState extends State<TripsScreen> {
   }
 
   Future<void> _loadTrips() async {
-    final savedTrips = await StorageService.loadCollection(StorageService.trips);
+    final savedTrips = await StorageService.loadCollection(
+      StorageService.trips,
+    );
     if (!mounted) return;
     setState(() {
       trips
@@ -386,7 +388,7 @@ class _TripsScreenState extends State<TripsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddTripDialog,
         backgroundColor: AppColors.primary,
@@ -397,212 +399,226 @@ class _TripsScreenState extends State<TripsScreen> {
       body: _loadingTrips
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
-              sliver: SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'YOUR ADVENTURES',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    const Text('My Trips', style: AppTextStyles.heading),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Organise your journeys and keep all your travel plans in one place.',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: AppColors.darkBackground,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
+              child: CustomScrollView(
+                slivers: [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 20),
+                    sliver: SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          const Text(
+                            'YOUR ADVENTURES',
+                            style: TextStyle(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                              letterSpacing: 2,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          const Text('My Trips', style: AppTextStyles.heading),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Organise your journeys and keep all your travel plans in one place.',
+                            style: TextStyle(
+                              color: AppColors.muted,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 22),
+                          Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.darkSurface
+                                  : AppColors.darkBackground,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
                               children: [
-                                Text(
-                                  'Your travel journey',
-                                  style: TextStyle(
-                                    color: Colors.white70,
-                                    fontSize: 13,
+                                const Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Your travel journey',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        'Make memories.\nExplore more.',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 21,
+                                          fontWeight: FontWeight.bold,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Make memories.\nExplore more.',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 21,
-                                    fontWeight: FontWeight.bold,
-                                    height: 1.3,
-                                  ),
+                                const Icon(
+                                  Icons.flight_takeoff,
+                                  color: AppColors.secondary,
+                                  size: 55,
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(
-                            Icons.flight_takeoff,
-                            color: AppColors.secondary,
-                            size: 55,
+                          const SizedBox(height: 25),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Planned trips',
+                                style: AppTextStyles.title,
+                              ),
+                              Text(
+                                '${trips.length} trips',
+                                style: const TextStyle(
+                                  color: AppColors.muted,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 25),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Planned trips', style: AppTextStyles.title),
-                        Text(
-                          '${trips.length} trips',
-                          style: const TextStyle(
-                            color: AppColors.muted,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            if (trips.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(25, 25, 25, 100),
-                  child: Column(
-                    children: [
-                      Container(
-                        height: 115,
-                        width: 115,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.10),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.luggage_outlined,
-                          size: 55,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'No trips planned yet',
-                        style: AppTextStyles.title,
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Your next adventure is waiting. Create your first trip and start planning!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.muted, height: 1.5),
-                      ),
-                      const SizedBox(height: 20),
-                      OutlinedButton.icon(
-                        onPressed: _showAddTripDialog,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Create your first trip'),
-                      ),
-                    ],
                   ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 5, 20, 100),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final trip = trips[index];
-
-                    return Card(
-                      color: Colors.white,
-                      margin: const EdgeInsets.only(bottom: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(18),
-                        onTap: () => _showTripDetails(trip, index),
-                        child: Padding(
-                          padding: const EdgeInsets.all(17),
-                          child: Row(
-                            children: [
-                              Container(
-                                height: 65,
-                                width: 65,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.10,
-                                  ),
-                                  borderRadius: BorderRadius.circular(15),
+                  if (trips.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(25, 25, 25, 100),
+                        child: Column(
+                          children: [
+                            Container(
+                              height: 115,
+                              width: 115,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.10,
                                 ),
-                                child: const Icon(
-                                  Icons.flight_takeoff,
-                                  color: AppColors.primary,
-                                  size: 30,
-                                ),
+                                shape: BoxShape.circle,
                               ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                              child: const Icon(
+                                Icons.luggage_outlined,
+                                size: 55,
+                                color: AppColors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'No trips planned yet',
+                              style: AppTextStyles.title,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Your next adventure is waiting. Create your first trip and start planning!',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: AppColors.muted,
+                                height: 1.5,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            OutlinedButton.icon(
+                              onPressed: _showAddTripDialog,
+                              icon: const Icon(Icons.add),
+                              label: const Text('Create your first trip'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(20, 5, 20, 100),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final trip = trips[index];
+
+                          return Card(
+                            color: Colors.white,
+                            margin: const EdgeInsets.only(bottom: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => _showTripDetails(trip, index),
+                              child: Padding(
+                                padding: const EdgeInsets.all(17),
+                                child: Row(
                                   children: [
-                                    Text(
-                                      trip['title'],
-                                      style: AppTextStyles.subtitle,
-                                    ),
-                                    const SizedBox(height: 5),
-                                    Text(
-                                      trip['destination'],
-                                      style: const TextStyle(
-                                        color: AppColors.muted,
-                                        fontSize: 13,
+                                    Container(
+                                      height: 65,
+                                      width: 65,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(
+                                          alpha: 0.10,
+                                        ),
+                                        borderRadius: BorderRadius.circular(15),
                                       ),
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      '${_formatDate(trip['startDate'])} - ${_formatDate(trip['endDate'])}',
-                                      style: const TextStyle(
+                                      child: const Icon(
+                                        Icons.flight_takeoff,
                                         color: AppColors.primary,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                                        size: 30,
                                       ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            trip['title'],
+                                            style: AppTextStyles.subtitle,
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Text(
+                                            trip['destination'],
+                                            style: const TextStyle(
+                                              color: AppColors.muted,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            '${_formatDate(trip['startDate'])} - ${_formatDate(trip['endDate'])}',
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.chevron_right,
+                                      color: AppColors.muted,
                                     ),
                                   ],
                                 ),
                               ),
-                              const Icon(
-                                Icons.chevron_right,
-                                color: AppColors.muted,
-                              ),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        }, childCount: trips.length),
                       ),
-                    );
-                  }, childCount: trips.length),
-                ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

@@ -136,7 +136,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     height: 240,
-                    color: AppColors.lightBackground,
+                    color: Theme.of(context).colorScheme.surface,
                     child: const Icon(Icons.landscape, size: 60),
                   ),
                 ),
@@ -222,7 +222,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
     final filtered = filteredDestinations;
 
     return Scaffold(
-      backgroundColor: AppColors.lightBackground,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -415,7 +415,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                             labelStyle: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : AppColors.lightText,
+                                  : Theme.of(context).colorScheme.onSurface,
                               fontWeight: FontWeight.w600,
                             ),
                             side: BorderSide.none,
@@ -491,15 +491,18 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                                   width: 118,
                                   height: 125,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Container(
-                                    width: 118,
-                                    color: AppColors.lightBackground,
-                                    child: const Icon(
-                                      Icons.landscape,
-                                      size: 35,
-                                      color: AppColors.muted,
-                                    ),
-                                  ),
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(
+                                        width: 118,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
+                                        child: const Icon(
+                                          Icons.landscape,
+                                          size: 35,
+                                          color: AppColors.muted,
+                                        ),
+                                      ),
                                 ),
                               ),
                               Expanded(
