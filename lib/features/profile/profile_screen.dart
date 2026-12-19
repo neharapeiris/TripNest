@@ -166,28 +166,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  void _showAbout() {
-    showAboutDialog(
-      context: context,
-      applicationName: 'TripNest',
-      applicationVersion: '1.0.0',
-      applicationIcon: const Icon(
-        Icons.flight_takeoff,
-        color: AppColors.primary,
-        size: 40,
-      ),
-      applicationLegalese: '© 2026 TripNest. All rights reserved.',
-      children: const [
-        SizedBox(height: 12),
-        Text(
-          'TripNest helps independent travellers discover destinations, '
-          'plan trips, manage expenses, organise packing lists and '
-          'save unforgettable travel memories.',
-        ),
-      ],
-    );
-  }
-
   Future<void> _showLogoutConfirmation() async {
     final shouldSignOut = await showDialog<bool>(
       context: context,
@@ -358,56 +336,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             .setThemeMode(
                               value ? ThemeMode.dark : ThemeMode.light,
                             );
-                      },
-                    ),
-
-                    const SizedBox(height: 25),
-                    const Text('About TripNest', style: AppTextStyles.title),
-                    const SizedBox(height: 12),
-
-                    _profileTile(
-                      icon: Icons.info_outline,
-                      title: 'About the application',
-                      subtitle: 'Version 1.0.0',
-                      onTap: _showAbout,
-                    ),
-                    _profileTile(
-                      icon: Icons.help_outline,
-                      title: 'Help & support',
-                      subtitle: 'Get assistance with TripNest',
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Help and support will be available soon.',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    _profileTile(
-                      icon: Icons.privacy_tip_outlined,
-                      title: 'Privacy information',
-                      subtitle: 'Your data and privacy',
-                      onTap: () {
-                        showDialog(
-                          context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Privacy information'),
-                            content: const Text(
-                              'This prototype stores profile information '
-                              'locally in the current app session. '
-                              'Cloud synchronisation and account services '
-                              'are not configured yet.',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Close'),
-                              ),
-                            ],
-                          ),
-                        );
                       },
                     ),
 

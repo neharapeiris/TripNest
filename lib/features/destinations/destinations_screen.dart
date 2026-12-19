@@ -243,7 +243,7 @@ class _DestinationsScreenState extends State<DestinationsScreen> {
                     ),
                     const SizedBox(height: 10),
                     const Text(
-                      'Find your next\\nadventure.',
+                      'Find your next adventure.',
                       style: AppTextStyles.heading,
                     ),
                     const SizedBox(height: 10),

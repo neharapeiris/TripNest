@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,9 +8,26 @@ import '../../core/theme/app_text_styles.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
+  String _currentUserInitial() {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final displayName = user?.displayName?.trim();
+      final emailName = user?.email?.split('@').first.trim();
+      final username = displayName?.isNotEmpty == true
+          ? displayName!
+          : emailName?.isNotEmpty == true
+          ? emailName!
+          : 'Traveller';
+      return username[0].toUpperCase();
+    } catch (_) {
+      return 'T';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final usernameInitial = _currentUserInitial();
 
     return Scaffold(
       body: SafeArea(
@@ -47,12 +65,21 @@ class DashboardScreen extends StatelessWidget {
                     tooltip: 'Notifications',
                   ),
                   const SizedBox(width: 4),
-                  CircleAvatar(
-                    radius: 21,
-                    backgroundColor: AppColors.primary.withValues(alpha: 0.15),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: AppColors.primary,
+                  IconButton(
+                    tooltip: 'Open profile',
+                    onPressed: () => context.goNamed('profile'),
+                    icon: CircleAvatar(
+                      radius: 21,
+                      backgroundColor: AppColors.primary.withValues(
+                        alpha: 0.15,
+                      ),
+                      child: Text(
+                        usernameInitial,
+                        style: const TextStyle(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
                 ],
