@@ -42,13 +42,24 @@ class _JournalScreenState extends State<JournalScreen> {
   Future<void> _saveMemories() =>
       StorageService.saveCollection(StorageService.journal, memories);
 
-  Future<void> _showAddMemoryDialog() async {
-    final titleController = TextEditingController();
-    final locationController = TextEditingController();
-    final descriptionController = TextEditingController();
+  Future<void> _showAddMemoryDialog({
+    Map<String, dynamic>? memoryToEdit,
+    int? editIndex,
+  }) async {
+    final titleController = TextEditingController(
+      text: memoryToEdit?['title'] as String?,
+    );
+    final locationController = TextEditingController(
+      text: memoryToEdit?['location'] as String?,
+    );
+    final descriptionController = TextEditingController(
+      text: memoryToEdit?['description'] as String?,
+    );
 
+    final existingImagePath = memoryToEdit?['image'] as String?;
     XFile? selectedImage;
-    DateTime selectedDate = DateTime.now();
+    DateTime selectedDate =
+        memoryToEdit?['date'] as DateTime? ?? DateTime.now();
 
     await showDialog(
       context: context,
@@ -56,7 +67,9 @@ class _JournalScreenState extends State<JournalScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              title: const Text('Create a memory'),
+              title: Text(
+                memoryToEdit == null ? 'Create a memory' : 'Edit memory',
+              ),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -83,8 +96,24 @@ class _JournalScreenState extends State<JournalScreen> {
                             color: Theme.of(context).colorScheme.surface,
                             borderRadius: BorderRadius.circular(15),
                           ),
-                          child: selectedImage == null
-                              ? const Column(
+                          child: selectedImage != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(15),
+                                  child: Image.file(
+                                    File(selectedImage!.path),
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                  ),
+                                )
+                              : existingImagePath != null
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(15),
+                                  child: _buildMemoryImage(
+                                    existingImagePath,
+                                    height: 145,
+                                  ),
+                                )
+                              : const Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Icon(
@@ -95,14 +124,6 @@ class _JournalScreenState extends State<JournalScreen> {
                                     SizedBox(height: 8),
                                     Text('Add a photo'),
                                   ],
-                                )
-                              : ClipRRect(
-                                  borderRadius: BorderRadius.circular(15),
-                                  child: Image.file(
-                                    File(selectedImage!.path),
-                                    fit: BoxFit.cover,
-                                    width: double.infinity,
-                                  ),
                                 ),
                         ),
                       ),
@@ -180,30 +201,47 @@ class _JournalScreenState extends State<JournalScreen> {
 
                     final messenger = ScaffoldMessenger.of(this.context);
                     final navigator = Navigator.of(dialogContext);
-                    final savedImagePath = selectedImage == null
-                        ? null
-                        : await _copyImageToAppStorage(selectedImage!);
+                    var savedImagePath = existingImagePath;
+                    if (selectedImage != null) {
+                      savedImagePath = await _copyImageToAppStorage(
+                        selectedImage!,
+                      );
+                    }
                     if (!mounted || !dialogContext.mounted) return;
                     setState(() {
-                      memories.insert(0, {
-                        'title': titleController.text.trim(),
-                        'location': locationController.text.trim(),
-                        'description': descriptionController.text.trim(),
-                        'date': selectedDate,
-                        'image': savedImagePath,
-                      });
+                      final updatedMemory =
+                          Map<String, dynamic>.from(
+                            memoryToEdit ?? const <String, dynamic>{},
+                          )..addAll({
+                            'title': titleController.text.trim(),
+                            'location': locationController.text.trim(),
+                            'description': descriptionController.text.trim(),
+                            'date': selectedDate,
+                            'image': savedImagePath,
+                          });
+                      if (editIndex != null && editIndex < memories.length) {
+                        memories[editIndex] = updatedMemory;
+                      } else {
+                        memories.insert(0, updatedMemory);
+                      }
                     });
 
                     _saveMemories();
                     navigator.pop();
 
                     messenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Travel memory saved successfully!'),
+                      SnackBar(
+                        content: Text(
+                          memoryToEdit == null
+                              ? 'Travel memory saved successfully!'
+                              : 'Travel memory updated!',
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Save memory'),
+                  child: Text(
+                    memoryToEdit == null ? 'Save memory' : 'Save changes',
+                  ),
                 ),
               ],
             );
@@ -552,6 +590,18 @@ class _JournalScreenState extends State<JournalScreen> {
                                               ),
                                             ),
                                             IconButton(
+                                              tooltip: 'Edit memory',
+                                              onPressed: () =>
+                                                  _showAddMemoryDialog(
+                                                    memoryToEdit: memory,
+                                                    editIndex: index,
+                                                  ),
+                                              icon: const Icon(
+                                                Icons.edit_outlined,
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Delete memory',
                                               onPressed: () =>
                                                   _deleteMemory(index),
                                               icon: const Icon(

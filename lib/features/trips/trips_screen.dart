@@ -47,14 +47,20 @@ class _TripsScreenState extends State<TripsScreen> {
     'Other',
   ];
 
-  void _showAddTripDialog() {
-    final titleController = TextEditingController();
-    final destinationController = TextEditingController();
-    final notesController = TextEditingController();
+  void _showAddTripDialog({Map<String, dynamic>? tripToEdit, int? editIndex}) {
+    final titleController = TextEditingController(
+      text: tripToEdit?['title'] as String?,
+    );
+    final destinationController = TextEditingController(
+      text: tripToEdit?['destination'] as String?,
+    );
+    final notesController = TextEditingController(
+      text: tripToEdit?['notes'] as String? ?? '',
+    );
 
-    DateTime? startDate;
-    DateTime? endDate;
-    int travellers = 1;
+    DateTime? startDate = tripToEdit?['startDate'] as DateTime?;
+    DateTime? endDate = tripToEdit?['endDate'] as DateTime?;
+    int travellers = tripToEdit?['travellers'] as int? ?? 1;
 
     showDialog(
       context: context,
@@ -68,8 +74,11 @@ class _TripsScreenState extends State<TripsScreen> {
                     ? (startDate ?? DateTime.now())
                     : (endDate ?? startDate ?? DateTime.now()),
                 firstDate: isStart
-                    ? DateTime.now()
-                    : (startDate ?? DateTime.now()),
+                    ? (tripToEdit == null ? DateTime.now() : DateTime(2000))
+                    : (startDate ??
+                          (tripToEdit == null
+                              ? DateTime.now()
+                              : DateTime(2000))),
                 lastDate: DateTime(2035),
               );
 
@@ -88,7 +97,7 @@ class _TripsScreenState extends State<TripsScreen> {
             }
 
             return AlertDialog(
-              title: const Text('Plan a new trip'),
+              title: Text(tripToEdit == null ? 'Plan a new trip' : 'Edit trip'),
               content: SizedBox(
                 width: 420,
                 child: SingleChildScrollView(
@@ -242,26 +251,40 @@ class _TripsScreenState extends State<TripsScreen> {
 
                     FocusScope.of(dialogContext).unfocus();
                     setState(() {
-                      trips.add({
+                      final updatedTrip = <String, dynamic>{
                         'title': title,
                         'destination': destination,
                         'startDate': startDate!,
                         'endDate': endDate!,
                         'travellers': travellers,
                         'notes': notesController.text.trim(),
-                      });
+                      };
+                      if (editIndex != null && editIndex < trips.length) {
+                        trips[editIndex] = {
+                          ...trips[editIndex],
+                          ...updatedTrip,
+                        };
+                      } else {
+                        trips.add(updatedTrip);
+                      }
                     });
 
                     _saveTrips();
                     Navigator.pop(dialogContext);
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Your trip has been created!'),
+                      SnackBar(
+                        content: Text(
+                          tripToEdit == null
+                              ? 'Your trip has been created!'
+                              : 'Your trip has been updated!',
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Create trip'),
+                  child: Text(
+                    tripToEdit == null ? 'Create trip' : 'Save changes',
+                  ),
                 ),
               ],
             );
@@ -318,6 +341,18 @@ class _TripsScreenState extends State<TripsScreen> {
                 Text(trip['notes']),
               ],
               const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _showAddTripDialog(tripToEdit: trip, editIndex: index);
+                  },
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit trip'),
+                ),
+              ),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
